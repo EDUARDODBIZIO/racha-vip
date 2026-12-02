@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Racha VIP — Pé na Areia & Conta Justa</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="emerald">
+  <div class="app-layout">
+    <!-- OVERLAY MOBILE -->
+    <div id="sidebarOverlay" class="sidebar-overlay" onclick="toggleSidebar(false)"></div>
+
+    <!-- BARRA LATERAL ESQUERDA -->
+    <aside id="sidebar" class="sidebar">
+      <div class="brand">
+        <div class="brand-badge">RV</div>
+        <div class="brand-text">
+          <h1>Racha VIP</h1>
+          <span>Pé na Areia & Conta Justa</span>
+        </div>
+      </div>
+
+      <button class="btn btn-gold btn-block" onclick="openNewBillModal()">
+        + Nova Conta em Branco
+      </button>
+
+      <!-- MINHAS CONTAS -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-header">
+          <span>Minhas Contas</span>
+          <span id="billsCountBadge" class="pill-count">0</span>
+        </div>
+        <div id="billsList" class="bills-list"></div>
+      </div>
+
+      <!-- NAVEGAÇÃO -->
+      <div class="sidebar-section">
+        <div class="sidebar-section-header">
+          <span>Navegação</span>
+        </div>
+        <nav class="side-nav">
+          <button class="nav-item active" data-view="all" onclick="setViewMode('all')">
+            <span class="nav-icon">🧭</span> Painel Único (Tudo)
+          </button>
+          <button class="nav-item" data-view="people" onclick="setViewMode('people')">
+            <span class="nav-icon">👥</span> 1. Participantes
+          </button>
+          <button class="nav-item" data-view="expenses" onclick="setViewMode('expenses')">
+            <span class="nav-icon">🧾</span> 2. Gastos & Itens
+          </button>
+          <button class="nav-item" data-view="settle" onclick="setViewMode('settle')">
+            <span class="nav-icon">💸</span> 3. Acerto & Pix
+          </button>
+          <button class="nav-item" data-view="analytics" onclick="setViewMode('analytics')">
+            <span class="nav-icon">📊</span> 4. Médias & Gráficos
+          </button>
+        </nav>
+      </div>
+
+      <!-- RESUMO RÁPIDO NA SIDEBAR -->
+      <div class="sidebar-summary">
+        <div class="summary-row">
+          <span>Total desta conta</span>
+          <strong id="sideTotal">R$ 0,00</strong>
+        </div>
+        <div class="summary-row">
+          <span>Média / pessoa</span>
+          <strong id="sideAvg">R$ 0,00</strong>
+        </div>
+        <div class="summary-row">
+          <span>Transferências Pix</span>
+          <strong id="sideTransfers">0</strong>
+        </div>
+      </div>
+
+      <!-- SELETOR DE VIBE VISUAL -->
+      <div class="theme-switcher">
+        <button id="themeEmeraldBtn" class="theme-btn active" onclick="setTheme('emerald')">
+          🌿 Esmeralda VIP
+        </button>
+        <button id="themeSunsetBtn" class="theme-btn" onclick="setTheme('sunset')">
+          🌅 Pôr do Sol
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="main-content">
+      <!-- TOPBAR MOBILE E CABEÇALHO DA CONTA ATIVA -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-menu-btn" onclick="toggleSidebar(true)" aria-label="Abrir menu">
+            ☰
+          </button>
+          <div>
+            <div class="active-bill-title-wrap">
+              <span id="activeBillIcon" class="bill-icon-lg">🏖️</span>
+              <h2 id="activeBillTitle" class="active-bill-title">Churrasco na Praia</h2>
+              <button class="icon-btn" title="Renomear conta" onclick="renameCurrentBill()">✏️</button>
+            </div>
+            <p id="activeBillSubtitle" class="active-bill-subtitle">
+              Divisão rápida, justa e sem climão no grupo.
+            </p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="preset-dropdown">
+            <select id="presetSelect" class="input-select" onchange="loadPresetFromSelect(this)">
+              <option value="">✨ Carregar Exemplo Pronto...</option>
+              <option value="churrasco">🏖️ Churrasco na Praia</option>
+              <option value="motorhome">🚐 Roadtrip de Motorhome</option>
+              <option value="jantar">🥂 Jantar VIP no Restaurante</option>
+            </select>
+          </div>
+          <button class="btn btn-outline" onclick="duplicateCurrentBill()" title="Duplicar esta conta">
+            📋 Duplicar
+          </button>
+          <button class="btn btn-gold" onclick="copyWhatsAppSummary()">
+            📲 Copiar p/ WhatsApp
+          </button>
+        </div>
+      </header>
+
+      <!-- CARDS DE KPI DO TOPO -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Geral da Conta</span>
+          <strong id="kpiTotal" class="kpi-value text-gold">R$ 0,00</strong>
+          <small id="kpiItemsCount" class="kpi-sub">0 itens lançados</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Galera Participando</span>
+          <strong id="kpiPeopleCount" class="kpi-value">0 pessoas</strong>
+          <small id="kpiAvgPerson" class="kpi-sub">Média: R$ 0,00 / pessoa</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Maior Pagador</span>
+          <strong id="kpiTopPayer" class="kpi-value text-emerald">—</strong>
+          <small id="kpiTopPayerVal" class="kpi-sub">R$ 0,00 adiantados</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Acertos Otimizados</span>
+          <strong id="kpiTransfersCount" class="kpi-value text-amber">0 Pix</strong>
+          <small class="kpi-sub">Mínimo de transferências</small>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 1: PARTICIPANTES -->
+      <section id="sec-people" class="card view-section">
+        <div class="card-header">
+          <div>
+            <h3>1. Quem tá na roda?</h3>
+            <p class="card-desc">Adicione os participantes e, se quiser, a chave Pix para facilitar o acerto.</p>
+          </div>
+        </div>
+
+        <form id="personForm" class="inline-form" onsubmit="handleAddPerson(event)">
+          <input type="text" id="personName" class="input" placeholder="Nome (ex: Caio, Ana, Lucas)" required />
+          <input type="text" id="personPix" class="input" placeholder="Chave Pix (opcional)" />
+          <button type="submit" class="btn btn-emerald">+ Adicionar Pessoa</button>
+        </form>
+
+        <div id="peopleGrid" class="people-grid"></div>
+      </section>
+
+      <!-- SEÇÃO 2: GASTOS & ITENS -->
+      <section id="sec-expenses" class="card view-section">
+        <div class="card-header">
+          <div>
+            <h3 id="expenseFormTitle">2. Lançar Gasto ou Item</h3>
+            <p class="card-desc">Escolha quem pagou, o valor, a categoria e como dividir entre a galera.</p>
+          </div>
+          <button id="cancelEditBtn" class="btn btn-outline hidden" onclick="cancelEditExpense()">
+            Cancelar Edição
+          </button>
+        </div>
+
+        <form id="expenseForm" class="expense-form" onsubmit="handleSaveExpense(event)">
+          <input type="hidden" id="editingExpenseId" value="" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="expTitle">Descrição do Gasto *</label>
+              <input type="text" id="expTitle" class="input" placeholder="Ex: Picanha e Carvão, Combustível..." required />
+            </div>
+
+            <div class="form-group">
+              <label for="expAmount">Valor Base (R$) *</label>
+              <input type="text" id="expAmount" class="input money-input" placeholder="R$ 0,00" oninput="applyMoneyMask(this)" required />
+            </div>
+
+            <div class="form-group">
+              <label for="expPayer">Quem Pagou? *</label>
+              <select id="expPayer" class="input" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="expCategory">Categoria</label>
+              <select id="expCategory" class="input">
+                <option value="🍖 Comida & Churras">🍖 Comida & Churras</option>
+                <option value="🍻 Bebidas">🍻 Bebidas</option>
+                <option value="⛽ Estrada & Transporte">⛽ Estrada & Transporte</option>
+                <option value="🏡 Hospedagem">🏡 Hospedagem</option>
+                <option value="🎟️ Passeios & Ingressos">🎟️ Passeios & Ingressos</option>
+                <option value="✨ Outros">✨ Outros</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="expDate">Data (opcional)</label>
+              <input type="date" id="expDate" class="input" />
+            </div>
+
+            <div class="form-group">
+              <label for="expDiscount">Desconto (R$)</label>
+              <input type="text" id="expDiscount" class="input money-input" placeholder="R$ 0,00" oninput="applyMoneyMask(this)" />
+            </div>
+          </div>
+
+          <div class="form-extras">
+            <label class="checkbox-pill">
+              <input type="checkbox" id="expServiceFee" />
+              <span>Incluir taxa de serviço (+10%)</span>
+            </label>
+
+            <div class="split-mode-selector">
+              <span>Modo de divisão:</span>
+              <label class="radio-pill">
+                <input type="radio" name="splitMode" value="equal" checked onchange="renderSplitParticipants()" />
+                <span>Igualitária</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="splitMode" value="shares" onchange="renderSplitParticipants()" />
+                <span>Cotas / Pesos</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="splitMode" value="exact" onchange="renderSplitParticipants()" />
+                <span>Valores Exatos (R$)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="split-box">
+            <div class="split-box-header">
+              <span>Quem participa deste gasto?</span>
+              <div class="split-quick-actions">
+                <button type="button" class="link-btn" onclick="toggleAllSplit(true)">Marcar todos</button>
+                <span>•</span>
+                <button type="button" class="link-btn" onclick="toggleAllSplit(false)">Desmarcar todos</button>
+              </div>
+            </div>
+            <div id="splitParticipantsList" class="split-participants-grid"></div>
+          </div>
+
+          <div class="form-submit-row">
+            <button type="submit" id="saveExpenseBtn" class="btn btn-gold btn-lg">
+              + Salvar Gasto na Conta
+            </button>
+          </div>
+        </form>
+
+        <div class="expenses-list-header">
+          <h4>Itens Lançados (<span id="expensesCountLabel">0</span>)</h4>
+        </div>
+        <div id="expensesList" class="expenses-list"></div>
+      </section>
+
+      <!-- SEÇÃO 3: ACERTO & PIX -->
+      <section id="sec-settle" class="card view-section">
+        <div class="card-header">
+          <div>
+            <h3>3. Balanço Individual & Acerto Pix</h3>
+            <p class="card-desc">Cálculo automático de quem pagou a mais e quem precisa transferir.</p>
+          </div>
+          <button class="btn btn-emerald" onclick="copyWhatsAppSummary()">
+            📲 Copiar Resumo Completo
+          </button>
+        </div>
+
+        <div class="settle-grid">
+          <div>
+            <h4 class="sub-heading">Saldo por Participante</h4>
+            <div id="balancesList" class="balances-list"></div>
+          </div>
+          <div>
+            <h4 class="sub-heading">Transferências Recomendadas</h4>
+            <div id="transfersList" class="transfers-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SEÇÃO 4: MÉDIAS & GRÁFICOS DE VALOR GASTO -->
+      <section id="sec-analytics" class="card view-section">
+        <div class="card-header">
+          <div>
+            <h3>4. Gerador de Gráfico & Tabela de Média de Valor Gasto</h3>
+            <p class="card-desc">Compare médias de consumo, pagamentos ou categorias com linha de referência e meta.</p>
+          </div>
+          <button class="btn btn-outline" onclick="copyAnalyticsReport()">
+            📊 Copiar Relatório de Médias
+          </button>
+        </div>
+
+        <!-- CONTROLES DO GERADOR -->
+        <div class="analytics-controls">
+          <div class="form-group">
+            <label for="analyticsScope">Escopo dos Dados</label>
+            <select id="analyticsScope" class="input" onchange="renderAnalytics()">
+              <option value="current">Conta Atual</option>
+              <option value="all">Todas as Minhas Contas</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="analyticsGroupBy">Agrupar Média Por</label>
+            <select id="analyticsGroupBy" class="input" onchange="renderAnalytics()">
+              <option value="participant">Participante (Média por item consumido)</option>
+              <option value="payer">Quem Pagou (Ticket médio desembolsado)</option>
+              <option value="category">Categoria de Gasto (Média por lançamento)</option>
+              <option value="bill">Conta / Evento (Média por pessoa)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="analyticsTarget">Meta / Teto de Média (R$ opcional)</label>
+            <input type="text" id="analyticsTarget" class="input money-input" placeholder="Ex: R$ 150,00" oninput="applyMoneyMask(this); renderAnalytics();" />
+          </div>
+        </div>
+
+        <!-- MINI KPIS DE MÉDIA -->
+        <div class="analytics-kpis">
+          <div class="mini-kpi">
+            <span>Média Geral do Grupo</span>
+            <strong id="anaOverallAvg" class="text-gold">R$ 0,00</strong>
+          </div>
+          <div class="mini-kpi">
+            <span>Ticket Médio por Item</span>
+            <strong id="anaTicketAvg">R$ 0,00</strong>
+          </div>
+          <div class="mini-kpi">
+            <span>Maior Média</span>
+            <strong id="anaMaxAvg" class="text-amber">—</strong>
+          </div>
+          <div class="mini-kpi">
+            <span>Menor Média</span>
+            <strong id="anaMinAvg" class="text-emerald">—</strong>
+          </div>
+        </div>
+
+        <!-- GRÁFICO SVG -->
+        <div class="chart-container">
+          <div class="chart-legend">
+            <span><i class="dot dot-bar"></i> Média Calculada</span>
+            <span><i class="dot dot-avg"></i> Linha da Média Geral</span>
+            <span id="targetLegendItem" class="hidden"><i class="dot dot-target"></i> Meta / Teto Definido</span>
+          </div>
+          <div id="analyticsChartWrap" class="svg-wrap"></div>
+          <div id="chartTooltip" class="chart-tooltip hidden"></div>
+        </div>
+
+        <!-- TABELA DE MÉDIAS -->
+        <div class="table-toolbar">
+          <input type="text" id="analyticsSearch" class="input" placeholder="🔍 Filtrar na tabela..." oninput="renderAnalytics()" />
+          <span class="table-hint">Clique nos títulos das colunas para ordenar</span>
+        </div>
+
+        <div class="table-responsive">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th onclick="sortAnalytics('label')">Grupo / Nome ↕</th>
+                <th onclick="sortAnalytics('count')">Qtd. Registros ↕</th>
+                <th onclick="sortAnalytics('total')">Total Acumulado ↕</th>
+                <th onclick="sortAnalytics('avg')">Média de Gasto ↕</th>
+                <th onclick="sortAnalytics('diffPct')">Desvio da Média ↕</th>
+              </tr>
+            </thead>
+            <tbody id="analyticsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL NOVA CONTA PERSONALIZADA -->
+  <div id="newBillModal" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>✨ Criar Nova Conta Personalizada</h3>
+        <button class="icon-btn" onclick="closeNewBillModal()">✕</button>
+      </div>
+      <form onsubmit="handleCreateCustomBill(event)">
+        <div class="form-group">
+          <label for="newBillIcon">Ícone da Conta</label>
+          <select id="newBillIcon" class="input">
+            <option value="🏖️">🏖️ Praia / Fim de Semana</option>
+            <option value="🚐">🚐 Viagem / Roadtrip</option>
+            <option value="🥩">🥩 Churrasco / Resenha</option>
+            <option value="🏠">🏠 Contas da Casa / Apê</option>
+            <option value="🍻">🍻 Bar / Restaurante</option>
+            <option value="🎉">🎉 Festa / Evento</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="newBillName">Nome da Conta *</label>
+          <input type="text" id="newBillName" class="input" placeholder="Ex: Final de Semana em Maresias" required />
+        </div>
+
+        <div class="form-group">
+          <label for="newBillMembers">Participantes iniciais (separados por vírgula)</label>
+          <input type="text" id="newBillMembers" class="input" placeholder="Ex: Eu, Marina, Pedro, Rafa" value="Eu, Convidado 1, Convidado 2" />
+          <small class="field-help">Você poderá adicionar ou editar participantes e chaves Pix depois.</small>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" onclick="closeNewBillModal()">Cancelar</button>
+          <button type="submit" class="btn btn-gold">Criar Conta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="toast"></div>
+
+  <script>
+    /* ================= ESTADO & PERSISTÊNCIA ================= */
+    const STORAGE_KEY = 'racha_vip_data_v3';
+
+    let state = {
+      theme: 'emerald',
+      viewMode: 'all',
+      activeBillId: null,
+      bills: [],
+      analyticsSort: { key: 'avg', dir: 'desc' }
+    };
+
+    const PRESETS = {
+      churrasco: {
+        name: 'Churrasco na Praia',
+        icon: '🏖️',
+        people: [
+          { id: 'p1', name: 'Caio', pix: 'caio@vip.com.br' },
+          { id: 'p2', name: 'Marina', pix: '(11) 99888-7766' },
+          { id: 'p3', name: 'Lucas', pix: 'lucas.pix@banco.com' },
+          { id: 'p4', name: 'Bia', pix: '' }
+        ],
+        expenses: [
+          {
+            id: 'e1',
+            title: 'Picanha, Ancho & Carvão',
+            amount: 340.00,
+            discount: 0,
+            serviceFee: false,
+            payerId: 'p1',
+            category: '🍖 Comida & Churras',
+            date: '2026-12-02',
+            splitMode: 'equal',
+            splits: { p1: 1, p2: 1, p3: 1, p4: 1 }
+          },
+          {
+            id: 'e2',
+            title: 'Cerveja Gelada, Gelo & Água de Coco',
+            amount: 210.00,
+            discount: 10.00,
+            serviceFee: false,
+            payerId: 'p2',
+            category: '🍻 Bebidas',
+            date: '2026-12-02',
+            splitMode: 'shares',
+            splits: { p1: 2, p2: 1, p3: 2, p4: 0 }
+          },
+          {
+            id: 'e3',
+            title: 'Aluguel Guarda-Sol & Cadeiras',
+            amount: 120.00,
+            discount: 0,
+            serviceFee: false,
+            payerId: 'p3',
+            category: '🎟️ Passeios & Ingressos',
+            date: '2026-12-02',
+            splitMode: 'equal',
+            splits: { p1: 1, p2: 1, p3: 1, p4: 1 }
+          }
+        ]
+      },
+      motorhome: {
+        name: 'Roadtrip de Motorhome',
+        icon: '🚐',
+        people: [
+          { id: 'm1', name: 'Caio', pix: 'caio@estrada.com' },
+          { id: 'm2', name: 'Rafa', pix: 'rafa@pix.com' },
+          { id: 'm3', name: 'Thais', pix: 'thais@pix.com' }
+        ],
+        expenses: [
+          {
+            id: 'me1',
+            title: 'Diesel S10 Tanque Cheio',
+            amount: 620.00,
+            discount: 0,
+            serviceFee: false,
+            payerId: 'm1',
+            category: '⛽ Estrada & Transporte',
+            date: '2026-12-01',
+            splitMode: 'equal',
+            splits: { m1: 1, m2: 1, m3: 1 }
+          },
+          {
+            id: 'me2',
+            title: 'Diária Camping Pé na Areia',
+            amount: 390.00,
+            discount: 0,
+            serviceFee: false,
+            payerId: 'm2',
+            category: '🏡 Hospedagem',
+            date: '2026-12-01',
+            splitMode: 'equal',
+            splits: { m1: 1, m2: 1, m3: 1 }
+          },
+          {
+            id: 'me3',
+            title: 'Compras Mercado & Café da Manhã',
+            amount: 245.50,
+            discount: 0,
+            serviceFee: false,
+            payerId: 'm3',
+            category: '🍖 Comida & Churras',
+            date: '2026-12-02',
+            splitMode: 'equal',
+            splits: { m1: 1, m2: 1, m3: 1 }
+          }
+        ]
+      },
+      jantar: {
+        name: 'Jantar VIP no Restaurante',
+        icon: '🥂',
+        people: [
+          { id: 'j1', name: 'Caio', pix: 'caio@vip.com' },
+          { id: 'j2', name: 'Gui', pix: 'gui@vip.com' },
+          { id: 'j3', name: 'Amanda', pix: 'amanda@vip.com' }
+        ],
+        expenses: [
+          {
+            id: 'je1',
+            title: 'Pratos Principais & Entradas',
+            amount: 420.00,
+            discount: 0,
+            serviceFee: true,
+            payerId: 'j1',
+            category: '🍖 Comida & Churras',
+            date: '2026-12-02',
+            splitMode: 'exact',
+            splits: { j1: 160, j2: 140, j3: 120 }
+          },
+          {
+            id: 'je2',
+            title: 'Drinks & Sobremesas',
+            amount: 180.00,
+            discount: 0,
+            serviceFee: true,
+            payerId: 'j2',
+            category: '🍻 Bebidas',
+            date: '2026-12-02',
+            splitMode: 'equal',
+            splits: { j1: 1, j2: 1, j3: 1 }
+          }
+        ]
+      }
+    };
+
+    function uid(prefix = 'id') {
+      return prefix + '_' + Math.random().toString(36).substring(2, 9);
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function loadState() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.bills) && parsed.bills.length > 0) {
+            state = { ...state, ...parsed };
+            return;
+          }
+        } catch (e) {
+          console.error('Erro ao ler dados salvos:', e);
+        }
+      }
+      // Inicializa com o cenário padrão
+      const initialBill = createBillFromPreset('churrasco');
+      state.bills = [initialBill];
+      state.activeBillId = initialBill.id;
+      saveState();
+    }
+
+    function createBillFromPreset(key) {
+      const tpl = PRESETS[key];
+      const idMap = {};
+      const people = tpl.people.map(p => {
+        const newId = uid('p');
+        idMap[p.id] = newId;
+        return { id: newId, name: p.name, pix: p.pix };
+      });
+      const expenses = tpl.expenses.map(e => {
+        const newSplits = {};
+        Object.keys(e.splits).forEach(oldPid => {
+          if (idMap[oldPid]) newSplits[idMap[oldPid]] = e.splits[oldPid];
+        });
+        return {
+          ...e,
+          id: uid('e'),
+          payerId: idMap[e.payerId] || people[0]?.id,
+          splits: newSplits
+        };
+      });
+      return {
+        id: uid('bill'),
+        name: tpl.name,
+        icon: tpl.icon,
+        people,
+        expenses
+      };
+    }
+
+    function getActiveBill() {
+      return state.bills.find(b => b.id === state.activeBillId) || state.bills[0];
+    }
+
+    /* ================= FORMATAÇÃO MONETÁRIA ================= */
+    function formatBRL(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function applyMoneyMask(input) {
+      let digits = input.value.replace(/\D/g, '');
+      if (!digits) {
+        input.value = '';
+        return;
+      }
+      const num = parseInt(digits, 10) / 100;
+      input.value = formatBRL(num);
+    }
+
+    function parseMoney(str) {
+      if (!str) return 0;
+      const clean = String(str).replace(/[^\d,-]/g, '').replace(',', '.');
+      const val = parseFloat(clean);
+      return isNaN(val) ? 0 : val;
+    }
+
+    /* ================= CÁLCULO FINANCEIRO DA CONTA ================= */
+    function computeExpenseEffectiveTotal(exp) {
+      const base = Math.max(0, (Number(exp.amount) || 0) - (Number(exp.discount) || 0));
+      return exp.serviceFee ? base * 1.10 : base;
+    }
+
+    function computeExpenseBreakdown(exp, people) {
+      const effectiveTotal = computeExpenseEffectiveTotal(exp);
+      const breakdown = {};
+      people.forEach(p => (breakdown[p.id] = 0));
+
+      const mode = exp.splitMode || 'equal';
+      const activeIds = people.map(p => p.id).filter(pid => (Number(exp.splits?.[pid]) || 0) > 0);
+
+      if (activeIds.length === 0) return breakdown;
+
+      if (mode === 'equal') {
+        const share = effectiveTotal / activeIds.length;
+        activeIds.forEach(pid => (breakdown[pid] = share));
+      } else if (mode === 'shares') {
+        const totalShares = activeIds.reduce((sum, pid) => sum + (Number(exp.splits[pid]) || 0), 0);
+        if (totalShares > 0) {
+          activeIds.forEach(pid => {
+            breakdown[pid] = effectiveTotal * ((Number(exp.splits[pid]) || 0) / totalShares);
+          });
+        }
+      } else if (mode === 'exact') {
+        const rawSum = activeIds.reduce((sum, pid) => sum + (Number(exp.splits[pid]) || 0), 0);
+        if (rawSum > 0) {
+          const factor = effectiveTotal / rawSum;
+          activeIds.forEach(pid => {
+            breakdown[pid] = (Number(exp.splits[pid]) || 0) * factor;
+          });
+        }
+      }
+
+      return breakdown;
+    }
+
+    function calculateBillStats(bill) {
+      const paid = {};
+      const consumed = {};
+      bill.people.forEach(p => {
+        paid[p.id] = 0;
+        consumed[p.id] = 0;
+      });
+
+      let grandTotal = 0;
+
+      bill.expenses.forEach(exp => {
+        const effTotal = computeExpenseEffectiveTotal(exp);
+        grandTotal += effTotal;
+
+        if (paid[exp.payerId] !== undefined) {
+          paid[exp.payerId] += effTotal;
+        }
+
+        const brk = computeExpenseBreakdown(exp, bill.people);
+        Object.keys(brk).forEach(pid => {
+          if (consumed[pid] !== undefined) {
+            consumed[pid] += brk[pid];
+          }
+        });
+      });
+
+      const balances = bill.people.map(p => ({
+        ...p,
+        paid: paid[p.id] || 0,
+        consumed: consumed[p.id] || 0,
+        net: (paid[p.id] || 0) - (consumed[p.id] || 0)
+      }));
+
+      // Algoritmo guloso de otimização de transferências Pix
+      const debtors = balances
+        .filter(b => b.net < -0.01)
+        .map(b => ({ ...b, amount: Math.abs(b.net) }))
+        .sort((a, b) => b.amount - a.amount);
+
+      const creditors = balances
+        .filter(b => b.net > 0.01)
+        .map(b => ({ ...b, amount: b.net }))
+        .sort((a, b) => b.amount - a.amount);
+
+      const transfers = [];
+      let i = 0;
+      let j = 0;
+
+      while (i < debtors.length && j < creditors.length) {
+        const debtor = debtors[i];
+        const creditor = creditors[j];
+        const amount = Math.min(debtor.amount, creditor.amount);
+
+        if (amount >= 0.01) {
+          transfers.push({
+            fromId: debtor.id,
+            fromName: debtor.name,
+            toId: creditor.id,
+            toName: creditor.name,
+            toPix: creditor.pix || '',
+            amount
+          });
+        }
+
+        debtor.amount -= amount;
+        creditor.amount -= amount;
+
+        if (debtor.amount < 0.01) i++;
+        if (creditor.amount < 0.01) j++;
+      }
+
+      return { grandTotal, balances, transfers };
+    }
+
+    /* ================= GERENCIAMENTO DE CONTAS (SIDEBAR) ================= */
+    function openNewBillModal() {
+      document.getElementById('newBillModal').classList.remove('hidden');
+      document.getElementById('newBillName').focus();
+    }
+
+    function closeNewBillModal() {
+      document.getElementById('newBillModal').classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'newBillModal') closeNewBillModal();
+    }
+
+    function handleCreateCustomBill(e) {
+      e.preventDefault();
+      const icon = document.getElementById('newBillIcon').value;
+      const name = document.getElementById('newBillName').value.trim();
+      const membersRaw = document.getElementById('newBillMembers').value;
+
+      if (!name) return;
+
+      const names = membersRaw
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const people = (names.length ? names : ['Eu', 'Amigo 1']).map(n => ({
+        id: uid('p'),
+        name: n,
+        pix: ''
+      }));
+
+      const newBill = {
+        id: uid('bill'),
+        name,
+        icon,
+        people,
+        expenses: []
+      };
+
+      state.bills.unshift(newBill);
+      state.activeBillId = newBill.id;
+      saveState();
+      closeNewBillModal();
+      document.getElementById('newBillName').value = '';
+      renderAll();
+      showToast(`Conta "${name}" criada!`);
+    }
+
+    function selectBill(billId) {
+      state.activeBillId = billId;
+      cancelEditExpense();
+      saveState();
+      renderAll();
+      toggleSidebar(false);
+    }
+
+    function deleteBill(e, billId) {
+      e.stopPropagation();
+      if (state.bills.length <= 1) {
+        showToast('Você precisa manter pelo menos uma conta ativa.');
+        return;
+      }
+      const target = state.bills.find(b => b.id === billId);
+      if (!confirm(`Excluir a conta "${target?.name}"?`)) return;
+
+      state.bills = state.bills.filter(b => b.id !== billId);
+      if (state.activeBillId === billId) {
+        state.activeBillId = state.bills[0].id;
+      }
+      saveState();
+      renderAll();
+      showToast('Conta excluída.');
+    }
+
+    function duplicateCurrentBill() {
+      const curr = getActiveBill();
+      const idMap = {};
+      const newPeople = curr.people.map(p => {
+        const nid = uid('p');
+        idMap[p.id] = nid;
+        return { ...p, id: nid };
+      });
+      const newExpenses = curr.expenses.map(ex => {
+        const newSplits = {};
+        Object.keys(ex.splits || {}).forEach(oldPid => {
+          if (idMap[oldPid]) newSplits[idMap[oldPid]] = ex.splits[oldPid];
+        });
+        return {
+          ...ex,
+          id: uid('e'),
+          payerId: idMap[ex.payerId] || newPeople[0]?.id,
+          splits: newSplits
+        };
+      });
+
+      const copy = {
+        id: uid('bill'),
+        name: `${curr.name} (Cópia)`,
+        icon: curr.icon,
+        people: newPeople,
+        expenses: newExpenses
+      };
+
+      state.bills.unshift(copy);
+      state.activeBillId = copy.id;
+      saveState();
+      renderAll();
+      showToast('Conta duplicada com sucesso!');
+    }
+
+    function renameCurrentBill() {
+      const curr = getActiveBill();
+      const next = prompt('Novo nome para esta conta:', curr.name);
+      if (next && next.trim()) {
+        curr.name = next.trim();
+        saveState();
+        renderAll();
+      }
+    }
+
+    function loadPresetFromSelect(select) {
+      const key = select.value;
+      if (!key || !PRESETS[key]) return;
+      const newBill = createBillFromPreset(key);
+      state.bills.unshift(newBill);
+      state.activeBillId = newBill.id;
+      select.value = '';
+      saveState();
+      renderAll();
+      showToast(`Exemplo "${newBill.name}" carregado!`);
+    }
+
+    /* ================= PARTICIPANTES ================= */
+    function handleAddPerson(e) {
+      e.preventDefault();
+      const bill = getActiveBill();
+      const nameInput = document.getElementById('personName');
+      const pixInput = document.getElementById('personPix');
+      const name = nameInput.value.trim();
+      const pix = pixInput.value.trim();
+
+      if (!name) return;
+
+      bill.people.push({
+        id: uid('p'),
+        name,
+        pix
+      });
+
+      nameInput.value = '';
+      pixInput.value = '';
+      saveState();
+      renderAll();
+      showToast(`${name} entrou na conta!`);
+    }
+
+    function removePerson(personId) {
+      const bill = getActiveBill();
+      if (bill.people.length <= 1) {
+        showToast('A conta precisa de pelo menos 1 participante.');
+        return;
+      }
+      const hasExpenses = bill.expenses.some(e => e.payerId === personId);
+      if (hasExpenses) {
+        showToast('Essa pessoa pagou itens lançados. Altere ou exclua os itens antes.');
+        return;
+      }
+      bill.people = bill.people.filter(p => p.id !== personId);
+      bill.expenses.forEach(e => {
+        if (e.splits && e.splits[personId] !== undefined) {
+          delete e.splits[personId];
+        }
+      });
+      saveState();
+      renderAll();
+    }
+
+    function editPersonPix(personId) {
+      const bill = getActiveBill();
+      const p = bill.people.find(x => x.id === personId);
+      if (!p) return;
+      const nextPix = prompt(`Chave Pix de ${p.name}:`, p.pix || '');
+      if (nextPix !== null) {
+        p.pix = nextPix.trim();
+        saveState();
+        renderAll();
+      }
+    }
+
+    /* ================= GASTOS & DIVISÃO ================= */
+    function getSelectedSplitMode() {
+      const checked = document.querySelector('input[name="splitMode"]:checked');
+      return checked ? checked.value : 'equal';
+    }
+
+    function renderSplitParticipants(existingSplits = null) {
+      const bill = getActiveBill();
+      const mode = getSelectedSplitMode();
+      const container = document.getElementById('splitParticipantsList');
+
+      container.innerHTML = bill.people
+        .map(p => {
+          const val = existingSplits ? existingSplits[p.id] : mode === 'equal' ? 1 : mode === 'shares' ? 1 : 0;
+          const isChecked = existingSplits ? (Number(existingSplits[p.id]) || 0) > 0 : true;
+
+          if (mode === 'equal') {
+            return `
+              <label class="split-chip ${isChecked ? 'checked' : ''}">
+                <input type="checkbox" class="split-check" data-pid="${p.id}" ${isChecked ? 'checked' : ''} onchange="this.parentElement.classList.toggle('checked', this.checked)" />
+                <span>${p.name}</span>
+              </label>
+            `;
+          } else if (mode === 'shares') {
+            return `
+              <div class="split-input-card">
+                <label>${p.name}</label>
+                <div class="split-mini-ctrl">
+                  <input type="number" min="0" step="0.5" class="input input-sm split-val" data-pid="${p.id}" value="${val || 0}" />
+                  <span>cota(s)</span>
+                </div>
+              </div>
+            `;
+          } else {
+            const formatted = val ? formatBRL(val) : '';
+            return `
+              <div class="split-input-card">
+                <label>${p.name}</label>
+                <input type="text" class="input input-sm money-input split-exact" data-pid="${p.id}" value="${formatted}" placeholder="R$ 0,00" oninput="applyMoneyMask(this)" />
+              </div>
+            `;
+          }
+        })
+        .join('');
+    }
+
+    function toggleAllSplit(checked) {
+      const mode = getSelectedSplitMode();
+      if (mode === 'equal') {
+        document.querySelectorAll('.split-check').forEach(cb => {
+          cb.checked = checked;
+          cb.parentElement.classList.toggle('checked', checked);
+        });
+      } else if (mode === 'shares') {
+        document.querySelectorAll('.split-val').forEach(inp => {
+          inp.value = checked ? 1 : 0;
+        });
+      } else {
+        document.querySelectorAll('.split-exact').forEach(inp => {
+          if (!checked) inp.value = '';
+        });
+      }
+    }
+
+    function handleSaveExpense(e) {
+      e.preventDefault();
+      const bill = getActiveBill();
+      const editingId = document.getElementById('editingExpenseId').value;
+      const title = document.getElementById('expTitle').value.trim();
+      const amount = parseMoney(document.getElementById('expAmount').value);
+      const discount = parseMoney(document.getElementById('expDiscount').value);
+      const payerId = document.getElementById('expPayer').value;
+      const category = document.getElementById('expCategory').value;
+      const date = document.getElementById('expDate').value;
+      const serviceFee = document.getElementById('expServiceFee').checked;
+      const splitMode = getSelectedSplitMode();
+
+      if (!title || amount <= 0 || !payerId) {
+        showToast('Preencha a descrição, um valor válido e quem pagou.');
+        return;
+      }
+
+      const splits = {};
+      let hasAny = false;
+
+      if (splitMode === 'equal') {
+        document.querySelectorAll('.split-check').forEach(cb => {
+          const val = cb.checked ? 1 : 0;
+          splits[cb.dataset.pid] = val;
+          if (val > 0) hasAny = true;
+        });
+      } else if (splitMode === 'shares') {
+        document.querySelectorAll('.split-val').forEach(inp => {
+          const val = parseFloat(inp.value) || 0;
+          splits[inp.dataset.pid] = val;
+          if (val > 0) hasAny = true;
+        });
+      } else {
+        document.querySelectorAll('.split-exact').forEach(inp => {
+          const val = parseMoney(inp.value);
+          splits[inp.dataset.pid] = val;
+          if (val > 0) hasAny = true;
+        });
+      }
+
+      if (!hasAny) {
+        showToast('Selecione pelo menos 1 pessoa para dividir este gasto.');
+        return;
+      }
+
+      const payload = {
+        id: editingId || uid('e'),
+        title,
+        amount,
+        discount,
+        serviceFee,
+        payerId,
+        category,
+        date,
+        splitMode,
+        splits
+      };
+
+      if (editingId) {
+        const idx = bill.expenses.findIndex(x => x.id === editingId);
+        if (idx !== -1) bill.expenses[idx] = payload;
+        showToast('Gasto atualizado!');
+      } else {
+        bill.expenses.unshift(payload);
+        showToast('Gasto adicionado à conta!');
+      }
+
+      cancelEditExpense();
+      saveState();
+      renderAll();
+    }
+
+    function startEditExpense(expId) {
+      const bill = getActiveBill();
+      const exp = bill.expenses.find(x => x.id === expId);
+      if (!exp) return;
+
+      document.getElementById('editingExpenseId').value = exp.id;
+      document.getElementById('expenseFormTitle').textContent = '✏️ Editando Gasto';
+      document.getElementById('saveExpenseBtn').textContent = '💾 Atualizar Gasto';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+
+      document.getElementById('expTitle').value = exp.title;
+      document.getElementById('expAmount').value = formatBRL(exp.amount);
+      document.getElementById('expDiscount').value = exp.discount ? formatBRL(exp.discount) : '';
+      document.getElementById('expPayer').value = exp.payerId;
+      document.getElementById('expCategory').value = exp.category || '✨ Outros';
+      document.getElementById('expDate').value = exp.date || '';
+      document.getElementById('expServiceFee').checked = !!exp.serviceFee;
+
+      const radio = document.querySelector(`input[name="splitMode"][value="${exp.splitMode || 'equal'}"]`);
+      if (radio) radio.checked = true;
+
+      renderSplitParticipants(exp.splits);
+      document.getElementById('sec-expenses').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function cancelEditExpense() {
+      document.getElementById('editingExpenseId').value = '';
+      document.getElementById('expenseFormTitle').textContent = '2. Lançar Gasto ou Item';
+      document.getElementById('saveExpenseBtn').textContent = '+ Salvar Gasto na Conta';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('expenseForm').reset();
+      const eqRadio = document.querySelector('input[name="splitMode"][value="equal"]');
+      if (eqRadio) eqRadio.checked = true;
+      renderSplitParticipants();
+    }
+
+    function deleteExpense(expId) {
+      const bill = getActiveBill();
+      bill.expenses = bill.expenses.filter(x => x.id !== expId);
+      saveState();
+      renderAll();
+      showToast('Item removido.');
+    }
+
+    /* ================= MÓDULO ANALYTICS & GRÁFICO DE MÉDIAS ================= */
+    let currentAnalyticsRows = [];
+
+    function sortAnalytics(key) {
+      if (state.analyticsSort.key === key) {
+        state.analyticsSort.dir = state.analyticsSort.dir === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.analyticsSort.key = key;
+        state.analyticsSort.dir = 'desc';
+      }
+      renderAnalytics();
+    }
+
+    function renderAnalytics() {
+      const scope = document.getElementById('analyticsScope').value;
+      const groupBy = document.getElementById('analyticsGroupBy').value;
+      const targetVal = parseMoney(document.getElementById('analyticsTarget').value);
+      const search = (document.getElementById('analyticsSearch').value || '').toLowerCase().trim();
+
+      const targetBills = scope === 'all' ? state.bills : [getActiveBill()];
+      const map = new Map();
+
+      let allItemsCount = 0;
+      let allItemsSum = 0;
+
+      targetBills.forEach(bill => {
+        bill.expenses.forEach(exp => {
+          const effTotal = computeExpenseEffectiveTotal(exp);
+          allItemsCount++;
+          allItemsSum += effTotal;
+
+          if (groupBy === 'participant') {
+            const brk = computeExpenseBreakdown(exp, bill.people);
+            bill.people.forEach(p => {
+              const share = brk[p.id] || 0;
+              if (share > 0) {
+                const key = scope === 'all' ? p.name.trim() : p.id;
+                const label = p.name.trim();
+                const curr = map.get(key) || { label, total: 0, count: 0 };
+                curr.total += share;
+                curr.count += 1;
+                map.set(key, curr);
+              }
+            });
+          } else if (groupBy === 'payer') {
+            const payer = bill.people.find(p => p.id === exp.payerId);
+            const label = payer ? payer.name.trim() : 'Desconhecido';
+            const key = scope === 'all' ? label : exp.payerId;
+            const curr = map.get(key) || { label, total: 0, count: 0 };
+            curr.total += effTotal;
+            curr.count += 1;
+            map.set(key, curr);
+          } else if (groupBy === 'category') {
+            const label = exp.category || '✨ Outros';
+            const curr = map.get(label) || { label, total: 0, count: 0 };
+            curr.total += effTotal;
+            curr.count += 1;
+            map.set(label, curr);
+          }
+        });
+
+        if (groupBy === 'bill') {
+          const billTotal = bill.expenses.reduce((s, e) => s + computeExpenseEffectiveTotal(e), 0);
+          const pplCount = Math.max(1, bill.people.length);
+          map.set(bill.id, {
+            label: `${bill.icon} ${bill.name}`,
+            total: billTotal,
+            count: pplCount
+          });
+        }
+      });
+
+      let rows = Array.from(map.values()).map(item => ({
+        ...item,
+        avg: item.count > 0 ? item.total / item.count : 0
+      }));
+
+      const overallAvg = rows.length > 0 ? rows.reduce((s, r) => s + r.avg, 0) / rows.length : 0;
+      const ticketAvg = allItemsCount > 0 ? allItemsSum / allItemsCount : 0;
+
+      rows = rows.map(r => ({
+        ...r,
+        diffPct: overallAvg > 0 ? ((r.avg - overallAvg) / overallAvg) * 100 : 0
+      }));
+
+      // KPIs
+      document.getElementById('anaOverallAvg').textContent = formatBRL(overallAvg);
+      document.getElementById('anaTicketAvg').textContent = formatBRL(ticketAvg);
+
+      if (rows.length > 0) {
+        const sortedByAvg = [...rows].sort((a, b) => b.avg - a.avg);
+        document.getElementById('anaMaxAvg').textContent = `${sortedByAvg[0].label} (${formatBRL(sortedByAvg[0].avg)})`;
+        const lowest = sortedByAvg[sortedByAvg.length - 1];
+        document.getElementById('anaMinAvg').textContent = `${lowest.label} (${formatBRL(lowest.avg)})`;
+      } else {
+        document.getElementById('anaMaxAvg').textContent = '—';
+        document.getElementById('anaMinAvg').textContent = '—';
+      }
+
+      // Ordenação
+      const { key, dir } = state.analyticsSort;
+      rows.sort((a, b) => {
+        const va = a[key];
+        const vb = b[key];
+        if (typeof va === 'string') {
+          return dir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        return dir === 'asc' ? va - vb : vb - va;
+      });
+
+      if (search) {
+        rows = rows.filter(r => r.label.toLowerCase().includes(search));
+      }
+
+      currentAnalyticsRows = rows;
+      renderAnalyticsChart(rows, overallAvg, targetVal);
+      renderAnalyticsTable(rows);
+    }
+
+    function renderAnalyticsChart(rows, overallAvg, targetVal) {
+      const wrap = document.getElementById('analyticsChartWrap');
+      const targetLegend = document.getElementById('targetLegendItem');
+      targetLegend.classList.toggle('hidden', targetVal <= 0);
+
+      if (rows.length === 0) {
+        wrap.innerHTML = `<div class="empty-state">Lance alguns gastos para gerar o gráfico de médias automaticamente.</div>`;
+        return;
+      }
+
+      const maxVal = Math.max(...rows.map(r => r.avg), overallAvg, targetVal, 10) * 1.18;
+      const barWidth = 54;
+      const gap = 28;
+      const padLeft = 64;
+      const padRight = 28;
+      const padTop = 28;
+      const padBottom = 56;
+      const chartHeight = 250;
+      const innerHeight = chartHeight - padTop - padBottom;
+      const chartWidth = Math.max(520, padLeft + padRight + rows.length * (barWidth + gap));
+
+      const yPos = val => padTop + innerHeight - (val / maxVal) * innerHeight;
+
+      // Linhas de grade horizontais
+      const steps = 4;
+      let gridHtml = '';
+      for (let i = 0; i <= steps; i++) {
+        const v = (maxVal / steps) * i;
+        const y = yPos(v);
+        gridHtml += `
+          <line x1="${padLeft}" y1="${y}" x2="${chartWidth - padRight}" y2="${y}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3,3" />
+          <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" fill="#9fb8ad" font-size="11">${formatBRL(v).replace(',00', '')}</text>
+        `;
+      }
+
+      // Barras
+      let barsHtml = '';
+      rows.forEach((r, idx) => {
+        const x = padLeft + idx * (barWidth + gap) + gap / 2;
+        const y = yPos(r.avg);
+        const h = Math.max(4, padTop + innerHeight - y);
+        const shortLabel = r.label.length > 12 ? r.label.slice(0, 11) + '…' : r.label;
+
+        barsHtml += `
+          <g class="chart-bar-group"
+             onmouseenter="showChartTooltip(event, '${r.label.replace(/'/g, "\\'")}', '${formatBRL(r.avg)}', '${formatBRL(r.total)}', ${r.count})"
+             onmouseleave="hideChartTooltip()">
+            <rect x="${x}" y="${y}" width="${barWidth}" height="${h}" rx="8" fill="url(#vipBarGrad)" />
+            <text x="${x + barWidth / 2}" y="${y - 7}" text-anchor="middle" fill="#f7d774" font-size="11" font-weight="700">
+              ${formatBRL(r.avg).replace(',00', '')}
+            </text>
+            <text x="${x + barWidth / 2}" y="${chartHeight - 24}" text-anchor="middle" fill="#e6f2ec" font-size="12" font-weight="600">
+              ${shortLabel}
+            </text>
+          </g>
+        `;
+      });
+
+      // Linha da Média Geral
+      const avgY = yPos(overallAvg);
+      const avgLineHtml = `
+        <line x1="${padLeft}" y1="${avgY}" x2="${chartWidth - padRight}" y2="${avgY}" stroke="#f5c542" stroke-width="2" stroke-dasharray="6,4" />
+        <rect x="${chartWidth - padRight - 108}" y="${avgY - 18}" width="106" height="16" rx="4" fill="#10291e" stroke="#f5c542" />
+        <text x="${chartWidth - padRight - 55}" y="${avgY - 7}" text-anchor="middle" fill="#f5c542" font-size="10" font-weight="700">
+          Média: ${formatBRL(overallAvg)}
+        </text>
+      `;
+
+      // Linha de Meta opcional
+      let targetLineHtml = '';
+      if (targetVal > 0) {
+        const tY = yPos(targetVal);
+        targetLineHtml = `
+          <line x1="${padLeft}" y1="${tY}" x2="${chartWidth - padRight}" y2="${tY}" stroke="#ff6b6b" stroke-width="2" />
+          <text x="${padLeft + 6}" y="${tY - 6}" fill="#ff8787" font-size="10" font-weight="700">
+            Meta: ${formatBRL(targetVal)}
+          </text>
+        `;
+      }
+
+      wrap.innerHTML = `
+        <svg viewBox="0 0 ${chartWidth} ${chartHeight}" width="100%" height="${chartHeight}" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="vipBarGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f7d774" />
+              <stop offset="55%" stop-color="#d4af37" />
+              <stop offset="100%" stop-color="#15803d" />
+            </linearGradient>
+          </defs>
+          ${gridHtml}
+          ${barsHtml}
+          ${avgLineHtml}
+          ${targetLineHtml}
+        </svg>
+      `;
+    }
+
+    function showChartTooltip(e, label, avg, total, count) {
+      const tt = document.getElementById('chartTooltip');
+      tt.innerHTML = `
+        <strong>${label}</strong><br/>
+        Média: <span class="text-gold">${avg}</span><br/>
+        Total: ${total} (${count} reg.)
+      `;
+      tt.classList.remove('hidden');
+      const rect = e.currentTarget.closest('.chart-container').getBoundingClientRect();
+      tt.style.left = Math.min(rect.width - 170, Math.max(10, e.clientX - rect.left + 12)) + 'px';
+      tt.style.top = Math.max(10, e.clientY - rect.top - 50) + 'px';
+    }
+
+    function hideChartTooltip() {
+      document.getElementById('chartTooltip').classList.add('hidden');
+    }
+
+    function renderAnalyticsTable(rows) {
+      const tbody = document.getElementById('analyticsTableBody');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center muted">Nenhum dado encontrado para exibir.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows
+        .map(r => {
+          const sign = r.diffPct > 0.5 ? '+' : '';
+          const badgeClass =
+            r.diffPct > 5 ? 'badge-warn' : r.diffPct < -5 ? 'badge-good' : 'badge-neutral';
+          return `
+            <tr>
+              <td><strong>${r.label}</strong></td>
+              <td>${r.count}</td>
+              <td>${formatBRL(r.total)}</td>
+              <td class="text-gold"><strong>${formatBRL(r.avg)}</strong></td>
+              <td><span class="badge ${badgeClass}">${sign}${r.diffPct.toFixed(1)}%</span></td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function copyAnalyticsReport() {
+      if (!currentAnalyticsRows.length) {
+        showToast('Sem dados na tabela de médias para copiar.');
+        return;
+      }
+      const lines = [
+        `📊 *RELATÓRIO DE MÉDIAS — RACHA VIP*`,
+        `Média Geral: ${document.getElementById('anaOverallAvg').textContent}`,
+        `Ticket Médio: ${document.getElementById('anaTicketAvg').textContent}`,
+        `-------------------------`
+      ];
+      currentAnalyticsRows.forEach(r => {
+        lines.push(`• *${r.label}*: Média ${formatBRL(r.avg)} (Total: ${formatBRL(r.total)} em ${r.count}x)`);
+      });
+      copyText(lines.join('\n'), 'Relatório de médias copiado!');
+    }
+
+    /* ================= RENDERIZAÇÃO GERAL ================= */
+    function renderAll() {
+      const bill = getActiveBill();
+      const { grandTotal, balances, transfers } = calculateBillStats(bill);
+
+      // Tema & ViewMode
+      document.body.setAttribute('data-theme', state.theme);
+      document.getElementById('themeEmeraldBtn').classList.toggle('active', state.theme === 'emerald');
+      document.getElementById('themeSunsetBtn').classList.toggle('active', state.theme === 'sunset');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === state.viewMode);
+      });
+
+      document.querySelectorAll('.view-section').forEach(sec => {
+        if (state.viewMode === 'all') {
+          sec.classList.remove('hidden');
+        } else {
+          sec.classList.toggle('hidden', sec.id !== `sec-${state.viewMode}`);
+        }
+      });
+
+      // Sidebar: Lista de Contas
+      document.getElementById('billsCountBadge').textContent = state.bills.length;
+      document.getElementById('billsList').innerHTML = state.bills
+        .map(b => {
+          const bTotal = b.expenses.reduce((s, e) => s + computeExpenseEffectiveTotal(e), 0);
+          const isActive = b.id === bill.id;
+          return `
+            <div class="bill-item ${isActive ? 'active' : ''}" onclick="selectBill('${b.id}')">
+              <div class="bill-item-main">
+                <span class="bill-item-icon">${b.icon}</span>
+                <div class="bill-item-info">
+                  <strong>${b.name}</strong>
+                  <small>${b.people.length} pessoas • ${formatBRL(bTotal)}</small>
+                </div>
+              </div>
+              <button class="bill-del-btn" title="Excluir conta" onclick="deleteBill(event, '${b.id}')">✕</button>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Resumo Sidebar & Topbar
+      const avgPerPerson = bill.people.length > 0 ? grandTotal / bill.people.length : 0;
+      document.getElementById('sideTotal').textContent = formatBRL(grandTotal);
+      document.getElementById('sideAvg').textContent = formatBRL(avgPerPerson);
+      document.getElementById('sideTransfers').textContent = transfers.length;
+
+      document.getElementById('activeBillIcon').textContent = bill.icon;
+      document.getElementById('activeBillTitle').textContent = bill.name;
+
+      // KPIs Topo
+      document.getElementById('kpiTotal').textContent = formatBRL(grandTotal);
+      document.getElementById('kpiItemsCount').textContent = `${bill.expenses.length} ite${bill.expenses.length === 1 ? 'm' : 'ns'} lançado${bill.expenses.length === 1 ? '' : 's'}`;
+      document.getElementById('kpiPeopleCount').textContent = `${bill.people.length} pessoa${bill.people.length === 1 ? '' : 's'}`;
+      document.getElementById('kpiAvgPerson').textContent = `Média: ${formatBRL(avgPerPerson)} / pessoa`;
+
+      const sortedPayers = [...balances].sort((a, b) => b.paid - a.paid);
+      if (sortedPayers.length > 0 && sortedPayers[0].paid > 0) {
+        document.getElementById('kpiTopPayer').textContent = sortedPayers[0].name;
+        document.getElementById('kpiTopPayerVal').textContent = `${formatBRL(sortedPayers[0].paid)} adiantados`;
+      } else {
+        document.getElementById('kpiTopPayer').textContent = '—';
+        document.getElementById('kpiTopPayerVal').textContent = 'R$ 0,00 adiantados';
+      }
+      document.getElementById('kpiTransfersCount').textContent = `${transfers.length} Pix`;
+
+      // Participantes
+      document.getElementById('peopleGrid').innerHTML = bill.people
+        .map(p => {
+          const bal = balances.find(b => b.id === p.id) || { paid: 0, consumed: 0 };
+          return `
+            <div class="person-card">
+              <div class="person-card-top">
+                <div class="avatar">${p.name.charAt(0).toUpperCase()}</div>
+                <div class="person-meta">
+                  <strong>${p.name}</strong>
+                  <span class="pix-tag" onclick="editPersonPix('${p.id}')" title="Clique para editar Pix">
+                    ${p.pix ? `🔑 ${p.pix}` : '+ Adicionar chave Pix'}
+                  </span>
+                </div>
+                <button class="icon-btn danger" onclick="removePerson('${p.id}')" title="Remover">✕</button>
+              </div>
+              <div class="person-card-stats">
+                <span>Pagou: <strong>${formatBRL(bal.paid)}</strong></span>
+                <span>Consumiu: <strong>${formatBRL(bal.consumed)}</strong></span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      // Select de Quem Pagou
+      const payerSelect = document.getElementById('expPayer');
+      const prevPayer = payerSelect.value;
+      payerSelect.innerHTML = bill.people
+        .map(p => `<option value="${p.id}">${p.name}</option>`)
+        .join('');
+      if (bill.people.some(p => p.id === prevPayer)) {
+        payerSelect.value = prevPayer;
+      }
+
+      if (!document.getElementById('editingExpenseId').value) {
+        renderSplitParticipants();
+      }
+
+      // Lista de Gastos
+      document.getElementById('expensesCountLabel').textContent = bill.expenses.length;
+      const expContainer = document.getElementById('expensesList');
+      if (bill.expenses.length === 0) {
+        expContainer.innerHTML = `<div class="empty-state">Nenhum gasto lançado nesta conta ainda. Use o formulário acima para começar!</div>`;
+      } else {
+        expContainer.innerHTML = bill.expenses
+          .map(exp => {
+            const payer = bill.people.find(p => p.id === exp.payerId);
+            const effTotal = computeExpenseEffectiveTotal(exp);
+            const brk = computeExpenseBreakdown(exp, bill.people);
+            const participantsNames = bill.people
+              .filter(p => (brk[p.id] || 0) > 0)
+              .map(p => `${p.name} (${formatBRL(brk[p.id])})`)
+              .join(' • ');
+
+            return `
+              <div class="expense-item">
+                <div class="expense-main">
+                  <div class="expense-title-row">
+                    <span class="cat-badge">${exp.category || '✨ Outros'}</span>
+                    <strong>${exp.title}</strong>
+                    ${exp.serviceFee ? '<span class="mini-tag">+10%</span>' : ''}
+                    ${exp.date ? `<span class="date-tag">${exp.date.split('-').reverse().join('/')}</span>` : ''}
+                  </div>
+                  <p class="expense-sub">
+                    Pago por <strong>${payer ? payer.name : '—'}</strong> • Divisão: ${participantsNames}
+                  </p>
+                </div>
+                <div class="expense-right">
+                  <strong class="expense-amount">${formatBRL(effTotal)}</strong>
+                  <div class="expense-actions">
+                    <button class="icon-btn" onclick="startEditExpense('${exp.id}')" title="Editar">✏️</button>
+                    <button class="icon-btn danger" onclick="deleteExpense('${exp.id}')" title="Excluir">🗑️</button>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // Balanços & Transferências
+      document.getElementById('balancesList').innerHTML = balances
+        .map(b => {
+          const statusClass = b.net > 0.01 ? 'pos' : b.net < -0.01 ? 'neg' : 'zero';
+          const statusLabel =
+            b.net > 0.01
+              ? `Recebe ${formatBRL(b.net)}`
+              : b.net < -0.01
+              ? `Deve ${formatBRL(Math.abs(b.net))}`
+              : 'Quitado ✓';
+          return `
+            <div class="balance-row">
+              <div>
+                <strong>${b.name}</strong>
+                <small>Pagou ${formatBRL(b.paid)} | Consumiu ${formatBRL(b.consumed)}</small>
+              </div>
+              <span class="balance-pill ${statusClass}">${statusLabel}</span>
+            </div>
+          `;
+        })
+        .join('');
+
+      const transfersContainer = document.getElementById('transfersList');
+      if (transfers.length === 0) {
+        transfersContainer.innerHTML = `<div class="empty-state">Tudo quitado! Nenhuma transferência pendente.</div>`;
+      } else {
+        transfersContainer.innerHTML = transfers
+          .map(t => `
+            <div class="transfer-card">
+              <div class="transfer-flow">
+                <span class="debtor-name">${t.fromName}</span>
+                <span class="arrow">➔ paga para ➔</span>
+                <span class="creditor-name">${t.toName}</span>
+              </div>
+              <div class="transfer-bottom">
+                <strong class="transfer-val">${formatBRL(t.amount)}</strong>
+                ${
+                  t.toPix
+                    ? `<button class="btn btn-sm btn-outline" onclick="copyText('${t.toPix.replace(/'/g, "\\'")}', 'Chave Pix copiada!')">🔑 Copiar Pix: ${t.toPix}</button>`
+                    : `<span class="muted">Sem chave Pix cadastrada</span>`
+                }
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+
+      renderAnalytics();
+    }
+
+    /* ================= NAVEGAÇÃO, TEMA E UTILITÁRIOS ================= */
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      saveState();
+      renderAll();
+      toggleSidebar(false);
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      saveState();
+      renderAll();
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('open', open);
+      document.getElementById('sidebarOverlay').classList.toggle('open', open);
+    }
+
+    function copyWhatsAppSummary() {
+      const bill = getActiveBill();
+      const { grandTotal, transfers } = calculateBillStats(bill);
+
+      const lines = [
+        `${bill.icon} *RACHA VIP — ${bill.name.toUpperCase()}*`,
+        `💰 *Total da Conta:* ${formatBRL(grandTotal)}`,
+        `👥 *Participantes:* ${bill.people.map(p => p.name).join(', ')}`,
+        ``,
+        `🧾 *Resumo dos Gastos:*`
+      ];
+
+      bill.expenses.forEach(e => {
+        const payer = bill.people.find(p => p.id === e.payerId);
+        lines.push(`• ${e.title}: ${formatBRL(computeExpenseEffectiveTotal(e))} (Pago por ${payer ? payer.name : '—'})`);
+      });
+
+      lines.push(``, `💸 *Acertos via Pix:*`);
+      if (transfers.length === 0) {
+        lines.push(`✅ Tudo quitado!`);
+      } else {
+        transfers.forEach(t => {
+          const pixInfo = t.toPix ? ` | Pix: ${t.toPix}` : '';
+          lines.push(`• *${t.fromName}* ➔ *${t.toName}*: *${formatBRL(t.amount)}*${pixInfo}`);
+        });
+      }
+
+      copyText(lines.join('\n'), 'Resumo copiado para colar no WhatsApp!');
+    }
+
+    function copyText(text, msg = 'Copiado!') {
+      navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(msg);
+      });
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+    }
+
+    // Inicialização
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
